@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"fmt"
 
 	// "github.com/docker/docker/api/types"
+	"strconv"
+
 	"github.com/docker/docker/api/types/network"
 	dockerClient "github.com/docker/docker/client"
-	"strconv"
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/filters"
@@ -87,8 +89,8 @@ func (nc *NetworkClient) GetKindContainers(clustername string) ([]container.Summ
 
 	// labels := []string{labelCluster + "=" + clustername}
 	// kindfilters := map[string][]string{"label": labels}
-	args := filters.Args{}
-	args.Add(labelCluster, clustername)
+	args := filters.NewArgs()
+	args.Add("label", fmt.Sprintf("%s=%s", labelCluster, clustername))
 	return nc.dockclient.ContainerList(context.Background(), container.ListOptions{
 		All:     true,
 		Filters: args,
