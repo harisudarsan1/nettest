@@ -7,6 +7,9 @@ import (
 	"github.com/docker/docker/api/types/network"
 	dockerClient "github.com/docker/docker/client"
 	"strconv"
+
+	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/filters"
 )
 
 const MTU = 1500
@@ -76,4 +79,19 @@ func (nc *NetworkClient) ConnectNetwork(networkID, containerID string) error {
 func (nc *NetworkClient) DisConnectNetwork(networkID, containerID string) error {
 
 	return nc.dockclient.NetworkDisconnect(context.Background(), networkID, containerID, false)
+}
+
+func (nc *NetworkClient) GetKindContainers(clustername string) ([]container.Summary, error) {
+
+	var labelCluster = "io.x-k8s.kind.cluster"
+
+	// labels := []string{labelCluster + "=" + clustername}
+	// kindfilters := map[string][]string{"label": labels}
+	args := filters.Args{}
+	args.Add(labelCluster, clustername)
+	return nc.dockclient.ContainerList(context.Background(), container.ListOptions{
+		All:     true,
+		Filters: args,
+	})
+
 }
